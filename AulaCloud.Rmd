@@ -1,0 +1,385 @@
+---
+title: "AulaCloud – Plataforma e-learning"
+author: "Genaro Rey Tamayo"
+output: html_document
+---
+
+# AulaCloud – Semana 1
+
+## Inicio del Proyecto (PMBOK – Macro) + Scrum Individual (Micro)
+
+Este documento desarrolla la guía aplicada al proyecto AulaCloud.
+
+---
+
+# 1. Nivel Macro – PMBOK
+
+## 1.1 Formulación del problema
+
+AulaCloud requiere una base de datos que gestione:
+
+- Cursos, módulos y lecciones  
+- Inscripciones de usuarios  
+- Evaluaciones e intentos  
+- Progreso y certificaciones  
+
+Además:
+
+- Control de estados  
+- Trazabilidad por fechas  
+- Reportes  
+- Control de acceso  
+
+---
+
+## 1.2 Justificación
+
+- Evitar redundancia  
+- Garantizar integridad  
+- Permitir escalabilidad  
+- Seguimiento de usuarios  
+- Control de acceso  
+
+---
+
+## 1.3 Objetivo general
+
+Diseñar una base de datos relacional para AulaCloud.
+
+---
+
+## 1.4 Objetivos específicos
+
+- Identificar entidades  
+- Construir modelo ER  
+- Crear esquema relacional  
+- Normalizar hasta 4FN  
+- Implementar DDL  
+
+---
+
+## 1.5 Alcance
+
+### Incluye
+
+- Usuarios  
+- Cursos  
+- Inscripciones  
+- Evaluaciones  
+- Certificados  
+
+### Excluye
+
+- Pagos  
+- Videoconferencias  
+- BI  
+
+---
+
+## 1.6 Stakeholders
+
+- Administrador  
+- Usuario operativo  
+- Supervisor  
+- Auditor  
+- Docente  
+
+---
+
+## 1.7 Supuestos y restricciones
+
+### Supuestos
+
+- Cursos tienen módulos  
+- Usuarios pueden inscribirse varias veces  
+
+### Restricciones
+
+- Uso de PK y FK  
+- Integridad referencial  
+- Evitar registros huérfanos  
+
+---
+
+## 1.8 Riesgos
+
+- Inconsistencias → Validación  
+- Errores → Uso de fechas  
+- No escalable → Normalización  
+
+---
+
+## 1.9 Criterios de éxito
+
+- Problema definido  
+- Modelo claro  
+- Alcance correcto  
+
+---
+
+# 2. Nivel Micro – Scrum
+
+## 2.1 Épica
+
+E0 – Base de datos AulaCloud
+
+---
+
+## 2.2 Historias de usuario
+
+- HU1: Registrar cursos  
+- HU2: Definir módulos  
+- HU3: Inscribirse  
+- HU4: Registrar evaluaciones  
+- HU5: Registrar intentos  
+- HU6: Generar certificados  
+- HU7: Consultar progreso  
+- HU8: Auditoría  
+
+---
+
+## 2.3 Priorización
+
+- Alta: Usuarios, cursos  
+- Media: Intentos  
+- Baja: Reportes  
+
+---
+
+# Infraestructura (Docker)
+
+## 🔹 Motores en ejecución
+
+<p align="center">
+  <img src="img/dockerps.png" width="700"/>
+</p>
+
+---
+
+# AulaCloud – Semana 2
+
+# Modelo Conceptual (ER)
+
+---
+
+## 1. Entidades del negocio
+
+| Entidad      | Épica | Justificación                    |
+|--------------|------|---------------------------------|
+| Curso        | E1   | Programas educativos            |
+| Modulo       | E1   | Divide el curso                 |
+| Leccion      | E1   | Contenido específico            |
+| Inscripcion  | E2   | Relación usuario-curso          |
+| Certificado  | E2   | Finalización del curso          |
+| Evaluacion   | E3   | Medición del aprendizaje        |
+| Intento      | E3   | Registro de intento             |
+
+---
+
+## 2. Tipos de entidades
+
+| Entidad     | Tipo        |
+|-------------|------------|
+| Usuario     | Fuerte     |
+| Curso       | Fuerte     |
+| Modulo      | Débil      |
+| Leccion     | Débil      |
+| Inscripcion | Asociativa |
+| Evaluacion  | Fuerte     |
+| Intento     | Débil      |
+| Certificado | Dependiente|
+
+---
+
+## 3. Atributos
+
+| Entidad     | Atributos principales              |
+|-------------|-----------------------------------|
+| Curso       | curso_id, nombre, estado          |
+| Modulo      | modulo_id, curso_id               |
+| Leccion     | leccion_id, modulo_id             |
+| Inscripcion | inscripcion_id, estado            |
+| Evaluacion  | evaluacion_id                     |
+| Intento     | intento_id, puntaje               |
+| Usuario     | usuario_id, email                 |
+
+---
+
+## 4. Relaciones
+
+| Relación            | Cardinalidad |
+|--------------------|-------------|
+| Curso - Modulo     | 1:N         |
+| Modulo - Leccion   | 1:N         |
+| Usuario - Inscripcion | 1:N     |
+| Curso - Inscripcion   | 1:N     |
+
+---
+
+## 5. Claves
+
+| Entidad     | PK             | CK                  |
+|-------------|----------------|---------------------|
+| Usuario     | usuario_id     | email               |
+| Curso       | curso_id       | nombre              |
+| Inscripcion | inscripcion_id | usuario_id + curso_id|
+
+---
+
+## 6. Diccionario de datos
+
+| Campo        | Descripción | Restricción |
+|--------------|------------|-------------|
+| usuario_id   | ID usuario | PK          |
+| email        | Correo     | UNIQUE      |
+| curso_id     | ID curso   | PK          |
+| estado       | Estado     | NOT NULL    |
+
+---
+
+## 7. Justificación
+
+- Separación evita redundancia  
+- Inscripción conecta usuario y curso  
+- Intentos permiten historial  
+- Usuario centraliza el sistema  
+
+---
+
+## 8. Checklist
+
+- Entidades definidas  
+- Relaciones claras  
+- Atributos completos  
+- Claves definidas  
+- Modelo validado  
+
+
+#  Conexiones
+
+## 🔹 DBeaver – Conexión a los motores
+
+<p align="center">
+  <img src="img/dbeaver_conexion.png" width="700"/>
+</p>
+
+## 🔹 MySQL Workbench
+
+<p align="center">
+  <img src="img/workbench.png" width="700"/>
+</p>
+
+## 🔹 PgAdmin
+
+<p align="center">
+  <img src="img/pgadmin.png" width="700"/>
+</p>
+
+## 🔹 SQL Server Management Studio
+
+<p align="center">
+  <img src="img/sqlserver.png" width="700"/>
+</p>
+
+## 🔹 Oracle SQL Developer
+
+<p align="center">
+  <img src="img/oracle.png" width="700"/>
+</p>
+
+---
+
+#  Semana 3 – Creación de base de datos
+
+## 🔹 MySQL
+
+<p align="center">
+  <img src="img/mysql_tablas.png" width="700"/>
+</p>
+
+## 🔹 PostgreSQL
+
+<p align="center">
+  <img src="img/postgres_tablas.png" width="700"/>
+</p>
+
+## 🔹 SQL Server
+
+<p align="center">
+  <img src="img/sqlserver_tablas.png" width="700"/>
+</p>
+
+## 🔹 Oracle
+
+<p align="center">
+  <img src="img/oracle_tablas.png" width="700"/>
+</p>
+
+---
+
+#  Diagramas Entidad-Relación (DDL)
+
+## 🔹 MySQL
+
+### DBeaver
+<p align="center">
+  <img src="img/mysqldbeaverddl.png" width="600"/>
+</p>
+
+### Workbench
+<p align="center">
+  <img src="img/workbenchddl.png" width="600"/>
+</p>
+
+---
+
+## 🔹 PostgreSQL
+
+### DBeaver
+<p align="center">
+  <img src="img/postgresqldbeaderddl.png" width="600"/>
+</p>
+
+### PgAdmin
+<p align="center">
+  <img src="img/pgadminddl.png" width="600"/>
+</p>
+
+---
+
+## 🔹 SQL Server
+
+### DBeaver
+<p align="center">
+  <img src="img/serversqldbeaverddl.png" width="600"/>
+</p>
+
+### Management Studio
+<p align="center">
+  <img src="img/managmentddl.png" width="600"/>
+</p>
+
+---
+
+## 🔹 Oracle
+
+### DBeaver
+<p align="center">
+  <img src="img/oracledbeaderddl.png" width="600"/>
+</p>
+
+### SQL Developer
+<p align="center">
+  <img src="img/developerddl.png" width="600"/>
+</p>
+
+---
+
+# conclusiones
+
+- Se logró implementar la base de datos en múltiples motores.
+- Se garantizó integridad referencial mediante claves primarias y foráneas.
+- Los diagramas ER evidencian consistencia entre motores.
+- Se utilizó una arquitectura portable mediante Docker.
+
+
